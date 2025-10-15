@@ -15,7 +15,7 @@ class Product(Base):
   
     
     def __str__(self):
-        return f"<product_id={self.id} name={self.name} email={self.price}>"
+        return f"<product_id={self.id} name={self.name} price={self.price}>"
     
 class Category(Base):
     __tablename__ = "categories"

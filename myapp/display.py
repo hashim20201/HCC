@@ -18,7 +18,9 @@ def get_products(db: Session):
 def get_product(db: Session, product_id):
     query = text("SELECT * FROM products WHERE id = :product_id")
     result = db.execute(query, {"product_id": product_id}).fetchone()
-    return result
+    if result:
+        return  dict(result._mapping)
+    return None
 
 
 
@@ -26,13 +28,29 @@ def get_product(db: Session, product_id):
 
 
 def Product_remove(db:Session ,product_id):
-    # student_to_remove= db.query(Student).filter(Student.id == student_id).first()
-    # db.delete(student_to_remove)
-    # db.commit()
+        query = text("DELETE FROM products WHERE id = :product_id")
+        result=db.execute(query, {"product_id": product_id})
+        db.commit()
+        return result.rowcount>0
     
-    query = text("DELETE FROM students WHERE id = :student_id")
-    db.execute(query, {"product_id": product_id})
+    
+    
+    
+
+def Product_update(db: Session, product_id: int, updated_data: dict):
+    if not updated_data:
+        return False  # No fields to update
+
+    # Build dynamic SET clause
+    set_clause = ", ".join([f"{key} = :{key}" for key in updated_data.keys()])
+    query = text(f"UPDATE products SET {set_clause} WHERE id = :product_id")
+
+    updated_data["product_id"] = product_id
+    result = db.execute(query, updated_data)
     db.commit()
+    return result.rowcount > 0  # True if a row was updated
+
+  
 
 
 def create_product(db: Session, product_data :dict):
